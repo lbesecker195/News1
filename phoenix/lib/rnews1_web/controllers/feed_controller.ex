@@ -97,7 +97,7 @@ defmodule Rnews1Web.FeedController do
   defp embed_for(conn, tenant) do
     conn
     |> public_cache(300)
-    |> page(title: "#{tenant.name} news", chrome: false, branding: Plans.entitlements(tenant).branding, html_lang: tenant.language)
+    |> page(title: "#{tenant.name} news", chrome: false, body_class: "broadsheet newswire", masthead: :broadsheet, branding: Plans.entitlements(tenant).branding, html_lang: tenant.language)
     |> render(:embed, tenant: tenant, site_url: Hosts.site_origin(tenant) <> "/", items: tenant.topic_key |> Stories.recent_for_topic(@feed_items) |> Enum.map(&present_story(tenant, &1)))
   end
 
@@ -115,7 +115,7 @@ defmodule Rnews1Web.FeedController do
     # layout falls back to its usual description when the story has none.
     conn
     |> public_cache(300)
-    |> page(title: story.headline, indexable: true, canonical_url: item.hosted_url, html_lang: tenant.language, meta_description: story.standfirst)
+    |> page(title: story.headline, indexable: true, body_class: "broadsheet reading", masthead: :broadsheet, canonical_url: item.hosted_url, html_lang: tenant.language, meta_description: story.standfirst)
     |> render(:article, tenant: tenant, item: item, site_url: Hosts.site_origin(tenant) <> "/")
   end
 

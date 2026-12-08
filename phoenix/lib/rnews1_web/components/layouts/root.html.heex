@@ -57,20 +57,30 @@
   chrome = assigns[:chrome] != false
   tenant = site && site[:tenant]
 
-  # A listing page is set as a front page, so it brings its own masthead and
-  # its own colophon. Everything else keeps the plain chrome.
+  # Every public page is set as a newspaper: its own masthead and colophon.
+  # The console and the staff pages keep the plain chrome, which is a tool bar
+  # rather than a masthead and has no business pretending otherwise.
   broadsheet = assigns[:masthead] == :broadsheet
+
+  # On a customer's host the wordmark is theirs, as it is in the plain chrome,
+  # and nothing of the briefing product appears beside it.
+  brand_name = if tenant, do: tenant.name || "News", else: masthead_name
+  brand_line = if tenant, do: tenant.name && "news", else: masthead_line
+  brand_home = if tenant, do: site.origin <> "/", else: home
 %>
 <body class={assigns[:body_class] || ""}>
   <.broadsheet_head
     :if={broadsheet}
     {assigns}
-    name={masthead_name}
-    line={masthead_line}
+    name={brand_name}
+    line={brand_line}
+    home={brand_home}
     own_masthead={own_masthead}
+    tenant={tenant != nil}
+    rss={tenant && chrome && site.origin <> "/feed.xml"}
     root={root}
     chrome={chrome}
-    newsletter={assigns[:language] == "en"}
+    newsletter={assigns[:masthead_note] == true and assigns[:language] == "en"}
   />
   <nav :if={not broadsheet}>
     <%= if tenant do %>
@@ -101,12 +111,14 @@
   <.broadsheet_foot
     :if={broadsheet}
     {assigns}
-    name={masthead_name}
-    line={masthead_line}
+    name={brand_name}
+    line={brand_line}
     own_masthead={own_masthead}
+    tenant={tenant != nil}
+    tenant_domain={tenant && tenant.domain}
     root={root}
     chrome={chrome}
-    blurb={if own_masthead, do: nil, else: @brand.description}
+    blurb={if own_masthead or tenant, do: nil, else: @brand.description}
   />
   <footer :if={not broadsheet}>
     <%= if tenant && tenant.domain do %>

@@ -12,133 +12,120 @@
   {wire, after_wire} = Enum.split(after_lead, 5)
   {briefings, rest} = Enum.split(after_wire, 3)
 %>
-<nav :if={@sections != []} class="topics-bar" aria-label="Sections">
-  <div class="sheet">
-    <div class="topics">
-      <a href={"/" <> @language} aria-current={if is_nil(@section), do: "page"}>All</a>
-      <a :for={row <- @sections} href={"/" <> @language <> "/" <> lower(row.category)} aria-current={if @section == row.category, do: "page"}>
-        <%= row.category %><span class="count"><%= row.n %></span>
-      </a>
+<p :if={@items == []} class="nothing">Nothing published here yet.</p>
+
+<section :if={lead} class="front">
+  <article class="lead">
+    <p class="kicker">
+      <span class="section-mark"><%= lead.category %></span>
+      <span class="dot">·</span>
+      <time datetime={lead.date_slug}><%= lead.date_slug %></time>
+      <span class="dot">·</span>
+      <span><%= lead.minutes %> min read</span>
+    </p>
+    <h2 class="lead-title"><a href={lead.href}><%= lead.headline %></a></h2>
+    <p :if={lead.standfirst not in [nil, ""]} class="lead-standfirst"><%= lead.standfirst %></p>
+    <p class="lead-action"><a class="read-on" href={lead.href}>Read the full story</a></p>
+  </article>
+
+  <aside :if={wire != []} class="wire-today" aria-labelledby="wire-today-heading">
+    <div class="panel-head">
+      <h2 id="wire-today-heading">Also today</h2>
+      <span class="panel-note">Newest first</span>
     </div>
-  </div>
-</nav>
-
-<div class="sheet">
-  <p :if={@items == []} class="nothing">Nothing published here yet.</p>
-
-  <section :if={lead} class="front">
-    <article class="lead">
-      <p class="kicker">
-        <span class="section-mark"><%= lead.category %></span>
-        <span class="dot">·</span>
-        <time datetime={lead.date_slug}><%= lead.date_slug %></time>
-        <span class="dot">·</span>
-        <span><%= lead.minutes %> min read</span>
-      </p>
-      <h2 class="lead-title"><a href={lead.href}><%= lead.headline %></a></h2>
-      <p :if={lead.standfirst not in [nil, ""]} class="lead-standfirst"><%= lead.standfirst %></p>
-      <p class="lead-action"><a class="read-on" href={lead.href}>Read the full story</a></p>
-    </article>
-
-    <aside :if={wire != []} class="wire-today" aria-labelledby="wire-today-heading">
-      <div class="panel-head">
-        <h2 id="wire-today-heading">Also today</h2>
-        <span class="panel-note">Newest first</span>
-      </div>
-      <ol class="wire-list">
-        <li :for={{item, n} <- Enum.with_index(wire, 1)}>
-          <span class="wire-number"><%= String.pad_leading(to_string(n), 2, "0") %></span>
-          <div>
-            <p class="kicker">
-              <span class="section-mark"><%= item.category %></span>
-              <span class="dot">·</span>
-              <time datetime={item.date_slug}><%= item.date_slug %></time>
-            </p>
-            <h3><a href={item.href}><%= item.headline %></a></h3>
-          </div>
-        </li>
-      </ol>
-    </aside>
-  </section>
-
-  <section :if={briefings != []} class="briefings" aria-labelledby="briefings-heading">
-    <div class="section-head">
-      <h2 id="briefings-heading">Section briefings</h2>
-      <span class="panel-note"><%= length(briefings) %> more from across the edition</span>
-    </div>
-    <div class="briefing-grid">
-      <article :for={item <- briefings} class="briefing">
-        <p class="kicker">
-          <span class="section-mark"><%= item.category %></span>
-          <time datetime={item.date_slug}><%= item.date_slug %></time>
-        </p>
-        <h3><a href={item.href}><%= item.headline %></a></h3>
-        <p :if={item.standfirst not in [nil, ""]} class="briefing-standfirst"><%= item.standfirst %></p>
-        <p class="briefing-foot"><%= item.minutes %> min read</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="wire" aria-labelledby="wire-heading">
-    <div class="wire-main">
-      <div :if={rest != []} class="section-head strong">
-        <h2 id="wire-heading">The rest of the wire</h2>
-        <span class="panel-note"><%= length(rest) %> more, newest first</span>
-      </div>
-      <div class="dispatches">
-        <a :for={item <- rest} class="dispatch" href={item.href}>
+    <ol class="wire-list">
+      <li :for={{item, n} <- Enum.with_index(wire, 1)}>
+        <span class="wire-number"><%= String.pad_leading(to_string(n), 2, "0") %></span>
+        <div>
           <p class="kicker">
             <span class="section-mark"><%= item.category %></span>
             <span class="dot">·</span>
             <time datetime={item.date_slug}><%= item.date_slug %></time>
-            <span class="dot">·</span>
-            <span><%= item.minutes %> min</span>
           </p>
-          <span class="dispatch-title"><%= item.headline %></span>
-          <span :if={item.standfirst not in [nil, ""]} class="dispatch-standfirst"><%= item.standfirst %></span>
-        </a>
-      </div>
-      <nav :if={@page > 1 or @more} class="pager" aria-label="Pagination">
-        <a :if={@page > 1} href={"?page=" <> to_string(@page - 1)}>← Newer</a>
-        <a :if={@more} href={"?page=" <> to_string(@page + 1)}>Older →</a>
-      </nav>
-    </div>
-
-    <aside class="wire-side">
-      <%!--
-        The newsletter is sent in English and links to the /en stories, so it is
-        offered on the English listings only.
-      --%>
-      <section :if={@language == "en"} id="newsletter" class="newsletter-signup" aria-labelledby="newsletter-heading">
-        <p class="panel-note">Daily, free</p>
-        <h2 id="newsletter-heading">Get <%= @publication.name %> by email</h2>
-        <p>One email each morning: the day's stories, and the highlight of the week.</p>
-        <form method="post" action="/newsletter/subscribe">
-          <label>
-            Email address
-            <input type="email" name="email" required autocomplete="email" maxlength="254" />
-          </label>
-          <button>Subscribe</button>
-        </form>
-        <p class="small">One click to unsubscribe, any time.</p>
-      </section>
-
-      <section :if={@sections != []} class="sector-index" aria-labelledby="sector-heading">
-        <div class="panel-head">
-          <h2 id="sector-heading">Sections</h2>
-          <span class="panel-note"><%= @published %> published</span>
+          <h3><a href={item.href}><%= item.headline %></a></h3>
         </div>
-        <ul>
-          <li :for={row <- @sections}>
-            <a href={"/" <> @language <> "/" <> lower(row.category)}>
-              <span><%= row.category %></span>
-              <span class="count"><%= row.n %></span>
-            </a>
-          </li>
-        </ul>
-      </section>
-    </aside>
-  </section>
-</div>
+      </li>
+    </ol>
+  </aside>
+</section>
+
+<section :if={briefings != []} class="briefings" aria-labelledby="briefings-heading">
+  <div class="section-head">
+    <h2 id="briefings-heading">Section briefings</h2>
+    <span class="panel-note"><%= length(briefings) %> more from across the edition</span>
+  </div>
+  <div class="briefing-grid">
+    <article :for={item <- briefings} class="briefing">
+      <p class="kicker">
+        <span class="section-mark"><%= item.category %></span>
+        <time datetime={item.date_slug}><%= item.date_slug %></time>
+      </p>
+      <h3><a href={item.href}><%= item.headline %></a></h3>
+      <p :if={item.standfirst not in [nil, ""]} class="briefing-standfirst"><%= item.standfirst %></p>
+      <p class="briefing-foot"><%= item.minutes %> min read</p>
+    </article>
+  </div>
+</section>
+
+<section class="wire" aria-labelledby="wire-heading">
+  <div class="wire-main">
+    <div :if={rest != []} class="section-head strong">
+      <h2 id="wire-heading">The rest of the wire</h2>
+      <span class="panel-note"><%= length(rest) %> more, newest first</span>
+    </div>
+    <div class="dispatches">
+      <a :for={item <- rest} class="dispatch" href={item.href}>
+        <p class="kicker">
+          <span class="section-mark"><%= item.category %></span>
+          <span class="dot">·</span>
+          <time datetime={item.date_slug}><%= item.date_slug %></time>
+          <span class="dot">·</span>
+          <span><%= item.minutes %> min</span>
+        </p>
+        <span class="dispatch-title"><%= item.headline %></span>
+        <span :if={item.standfirst not in [nil, ""]} class="dispatch-standfirst"><%= item.standfirst %></span>
+      </a>
+    </div>
+    <nav :if={@page > 1 or @more} class="pager" aria-label="Pagination">
+      <a :if={@page > 1} href={"?page=" <> to_string(@page - 1)}>← Newer</a>
+      <a :if={@more} href={"?page=" <> to_string(@page + 1)}>Older →</a>
+    </nav>
+  </div>
+
+  <aside class="wire-side">
+    <%!--
+      The newsletter is sent in English and links to the /en stories, so it is
+      offered on the English listings only.
+    --%>
+    <section :if={@language == "en"} id="newsletter" class="newsletter-signup" aria-labelledby="newsletter-heading">
+      <p class="panel-note">Daily, free</p>
+      <h2 id="newsletter-heading">Get <%= @publication.name %> by email</h2>
+      <p>One email each morning: the day's stories, and the highlight of the week.</p>
+      <form method="post" action="/newsletter/subscribe">
+        <label>
+          Email address
+          <input type="email" name="email" required autocomplete="email" maxlength="254" />
+        </label>
+        <button>Subscribe</button>
+      </form>
+      <p class="small">One click to unsubscribe, any time.</p>
+    </section>
+
+    <section :if={@sections != []} class="sector-index" aria-labelledby="sector-heading">
+      <div class="panel-head">
+        <h2 id="sector-heading">Sections</h2>
+        <span class="panel-note"><%= @published %> published</span>
+      </div>
+      <ul>
+        <li :for={row <- @sections}>
+          <a href={"/" <> @language <> "/" <> lower(row.category)}>
+            <span><%= row.category %></span>
+            <span class="count"><%= row.n %></span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </aside>
+</section>
 <%!-- Only loaded where the section menu exists, and only when it has sections. --%>
 <script :if={@sections != []} src="/topics.js" defer></script>

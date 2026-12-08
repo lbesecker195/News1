@@ -100,7 +100,7 @@ defmodule Rnews1Web.ArchiveController do
 
       conn
       |> public_cache(600)
-      |> page(title: story.headline, html_lang: language, dir: Languages.direction(language), body_class: "reading", indexable: true, canonical_url: canonical, alternates: alternates(conn.assigns.publication_origin, translations), meta_description: story.standfirst)
+      |> page(title: story.headline, html_lang: language, dir: Languages.direction(language), body_class: "broadsheet reading", masthead: :broadsheet, language: language, indexable: true, canonical_url: canonical, alternates: alternates(conn.assigns.publication_origin, translations), meta_description: story.standfirst)
       |> render(:article, story: story, date: Archive.date_of(story), minutes: ReadingTime.minutes(story.body), html: Markdown.render(story.body), related: Enum.map(more, &for_card/1), language: language, alternates: alternates(conn.assigns.publication_origin, translations))
     end
   end
@@ -184,6 +184,7 @@ defmodule Rnews1Web.ArchiveController do
       dir: Languages.direction(language),
       body_class: "broadsheet",
       masthead: :broadsheet,
+      masthead_note: true,
       indexable: true,
       language: language,
       section: opts.category,
@@ -303,7 +304,7 @@ defmodule Rnews1Web.ArchiveController do
   defp newsletter_page(conn, heading, message) do
     conn
     |> no_store()
-    |> page(title: heading, indexable: false)
+    |> page(title: heading, indexable: false, body_class: "broadsheet", masthead: :broadsheet, language: "en")
     |> render(:newsletter_message, heading: heading, message: message)
   end
 

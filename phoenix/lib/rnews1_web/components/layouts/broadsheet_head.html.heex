@@ -1,40 +1,60 @@
 <%!--
-  The front page's chrome: an edition line, then the masthead.
+  The public chrome: an edition line, the masthead, and the section bar.
+
+  Every public page uses it, and each part draws only when the page has
+  something to put in it — a story page has no section counts, the app's own
+  pages have no editions, and the embed, which renders inside somebody else's
+  website, asks for no chrome at all and gets the wordmark alone.
 
   The wordmark keeps the shape the rest of the site uses — name, slash,
   tagline — because it is the same link doing the same job; only the setting
   around it changes. A publication that is not ours brings its own name and
-  nothing of RNews1's, exactly as the plain masthead does.
+  nothing of RNews1's.
 --%>
-<div class="edition-bar">
+<%
+  sections = assigns[:sections] || []
+  editions = assigns[:editions] || []
+  published = assigns[:published] || 0
+  date = assigns[:edition_date]
+%>
+<div :if={@chrome} class="edition-bar">
   <div class="sheet edition-line">
-    <p class="edition-meta">
-      <time :if={@edition_date} datetime={@edition_date}>Latest <%= @edition_date %></time>
-      <span :if={@edition_date && @published > 0} class="dot" aria-hidden="true">·</span>
-      <span :if={@published > 0}><%= @published %> <%= if @published == 1, do: "story", else: "stories" %> published</span>
+    <p :if={date || published > 0} class="edition-meta">
+      <time :if={date} datetime={date}>Latest <%= date %></time>
+      <span :if={date && published > 0} class="dot" aria-hidden="true">·</span>
+      <span :if={published > 0}><%= published %> <%= if published == 1, do: "story", else: "stories" %> published</span>
     </p>
     <div class="edition-tools">
       <%!--
         A details menu rather than a select: the editions are links, they work
         before any script runs, and a reader who lands on one has a URL to keep.
       --%>
-      <details :if={length(@editions) > 1} class="editions">
+      <details :if={length(editions) > 1} class="editions">
         <summary><%= Rnews1.Util.Languages.name(@language) %></summary>
         <ul>
-          <li :for={edition <- @editions}>
+          <li :for={edition <- editions}>
             <a href={edition.href} lang={edition.code} hreflang={edition.code} aria-current={if edition.current, do: "page"}>
               <%= edition.name %>
             </a>
           </li>
         </ul>
       </details>
+      <a :if={@rss} href={@rss}>RSS</a>
       <a :if={@newsletter} href="#newsletter">Newsletter</a>
-      <a :if={@chrome and not @own_masthead} class="sign-in" href={@root <> "/login"}>Sign in</a>
+      <%= if not @own_masthead and not @tenant do %>
+        <a :if={assigns[:signed_in]} class="sign-in" href={@root <> "/app"}>Dashboard</a>
+        <a :if={!assigns[:signed_in]} class="sign-in" href={@root <> "/login"}>Sign in</a>
+      <% end %>
     </div>
   </div>
 </div>
 
-<nav class="masthead">
+<%!--
+  A customer's site names itself again, in full, in its own header a line
+  below, and the embed sits inside their page and asks for no chrome at all:
+  the first takes a compact wordmark, the second none.
+--%>
+<nav :if={@chrome} class={["masthead", @tenant && "bare"]}>
   <div class="sheet masthead-inner">
     <div class="masthead-brand">
       <svg class="emblem" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false">
@@ -47,13 +67,34 @@
         <line x1="24" y1="34" x2="36" y2="34" stroke="currentColor" stroke-width="1.5" />
       </svg>
       <% {stem, mark} = wordmark(@name) %>
-      <a class="brand" href="/">
+      <a class="brand" href={@home}>
         <%= stem %><b :if={mark != ""}><%= mark %></b><span :if={@line} class="rule"> / </span><span :if={@line} class="line"><%= @line %></span>
       </a>
     </div>
-    <div class="masthead-note">
-      <h1><%= @heading %></h1>
-      <p :if={@intro not in [nil, ""] and @intro != @line}><%= @intro %></p>
+    <%!--
+      Only a listing hands its heading to the masthead; every other page keeps
+      its own, where its reader expects to find it, and two h1s on one page
+      would leave a crawler to guess which is the subject.
+    --%>
+    <div :if={assigns[:masthead_note]} class="masthead-note">
+      <%!--
+        A publication whose heading is its own name has already said it, in
+        type, a few centimetres to the left. The heading stays in the document
+        for whoever is reading the markup rather than the page.
+      --%>
+      <h1 class={@heading == @name && "visually-hidden"}><%= @heading %></h1>
+      <p :if={assigns[:intro] not in [nil, ""] and assigns[:intro] != @line}><%= @intro %></p>
+    </div>
+  </div>
+</nav>
+
+<nav :if={sections != []} class="topics-bar" aria-label="Sections">
+  <div class="sheet">
+    <div class="topics">
+      <a href={"/" <> @language} aria-current={if is_nil(assigns[:section]), do: "page"}>All</a>
+      <a :for={row <- sections} href={"/" <> @language <> "/" <> lower(row.category)} aria-current={if assigns[:section] == row.category, do: "page"}>
+        <%= row.category %><span class="count"><%= row.n %></span>
+      </a>
     </div>
   </div>
 </nav>

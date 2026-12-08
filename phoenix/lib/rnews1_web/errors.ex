@@ -12,6 +12,8 @@ defmodule Rnews1Web.Errors do
       |> assign(:brand, Rnews1.Content.brand())
       |> assign(:app_origin, Rnews1.Env.app_origin())
       |> assign(:page_title, if(status == 404, do: "Not found", else: "Request failed"))
+      |> assign(:body_class, "broadsheet")
+      |> assign(:masthead, :broadsheet)
       |> put_root_layout(html: {Rnews1Web.Layouts, :root})
       |> put_view(html: Rnews1Web.SiteHTML)
       |> render(:message,
