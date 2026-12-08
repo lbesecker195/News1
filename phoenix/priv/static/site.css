@@ -484,21 +484,229 @@ button:disabled { opacity: 0.55; cursor: progress; }
 
 .locale-list a:hover { border-color: var(--accent); }
 
-/* ---- archive listing ------------------------------------------------- */
+/* ---- the front page ---------------------------------------------------
+ *
+ * A listing is set as a front page rather than as a column of entries: the
+ * lead with the day's wire beside it, briefings under them, then the rest in
+ * date order. It is wider than a reading page and laid out like newsprint —
+ * paper white over an off-white ground, hairline rules, and one accent
+ * colour spent on section marks and the single call to action.
+ *
+ * The faces are the ones already on the machine, for the reason the serif
+ * above gives: a front page that waits on three web fonts before it paints
+ * is a front page nobody reads. The palette is redefined here rather than at
+ * :root so that the rest of the product — the console, the article, a
+ * customer's own page — keeps the blue it has always had.
+ * --------------------------------------------------------------------- */
 
-.archive-head { max-width: var(--measure-prose); margin-inline: auto; }
+.broadsheet {
+  --ground: #faf9f6;
+  --paper: #ffffff;
+  --ink: #111827;
+  --slate: #4b5563;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --accent: #b91c1c;
+  --accent-ink: #ffffff;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --measure-broadsheet: 78rem;
+}
 
-.archive-head h1 {
-  font-family: var(--serif);
-  font-size: clamp(1.8rem, 5vw, 2.4rem);
-  margin: 0 0 10px;
+@media (prefers-color-scheme: dark) {
+  .broadsheet {
+    --ground: #14151a;
+    --paper: #1b1d23;
+    --ink: #e9ebef;
+    --slate: #b6bcc9;
+    --muted: #99a0b0;
+    --line: #2b2f38;
+    --accent: #f08c84;
+    --accent-ink: #14151a;
+  }
 }
 
 /*
- * Thirteen sections will not fit on one line at this measure, and a section
- * bar that wraps onto a second row stops reading as navigation and starts
- * reading as content. It scrolls sideways instead — the pattern every news
- * front page uses — so it stays one line at any width.
+ * The bars run edge to edge and the column inside them is what is measured,
+ * so the rules under the masthead and above the colophon reach the window
+ * the way a printed page's do.
+ */
+.broadsheet nav,
+.broadsheet main,
+.broadsheet footer {
+  max-width: none;
+  padding: 0;
+}
+
+.broadsheet main { padding-bottom: 0; }
+
+.broadsheet .sheet {
+  max-width: var(--measure-broadsheet);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---- the edition line ---- */
+
+.edition-bar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+}
+
+.broadsheet .edition-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 18px;
+  min-height: 40px;
+  padding-block: 7px;
+}
+
+.edition-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 0;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.edition-meta time { color: var(--ink); font-weight: 500; }
+.edition-meta .dot { opacity: 0.5; }
+
+.edition-tools { display: flex; align-items: center; gap: 8px 16px; }
+.edition-tools > a { color: var(--slate); text-decoration: none; }
+.edition-tools > a:hover { color: var(--accent); }
+.edition-tools .sign-in { color: var(--accent); font-weight: 600; }
+
+/*
+ * The editions are a details menu rather than a select: they are links, they
+ * work before any script runs, and a reader who picks one has a URL to keep.
+ */
+.editions { position: relative; }
+
+.editions > summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+.editions > summary::-webkit-details-marker { display: none; }
+.editions > summary::after { content: " \25BE"; color: var(--muted); }
+.editions[open] > summary { border-color: var(--ink); }
+
+.editions ul {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  min-width: 11rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.editions li a {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 4px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.editions li a:hover { background: var(--ground); color: var(--accent); }
+.editions li a[aria-current] { font-weight: 600; }
+
+/* ---- the masthead ---- */
+
+.broadsheet .masthead {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.masthead-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding-block: 22px;
+}
+
+.masthead-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.emblem { flex: 0 0 auto; color: var(--ink); }
+
+.broadsheet .brand {
+  font-family: var(--serif);
+  font-size: clamp(1.9rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.broadsheet .brand b { color: var(--accent); font-weight: inherit; }
+
+/* The slash earns its keep on one line; stacked, the rule is the line break. */
+.broadsheet .brand .rule { display: none; }
+
+.broadsheet .brand .line {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--slate);
+}
+
+.masthead-note { max-width: 26rem; }
+
+@media (min-width: 48rem) {
+  .masthead-note {
+    border-inline-start: 1px solid var(--line);
+    padding-inline-start: 24px;
+  }
+}
+
+.masthead-note h1 {
+  margin: 0 0 6px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.masthead-note p { margin: 0; font-size: 0.82rem; line-height: 1.6; color: var(--slate); }
+
+/* ---- the section bar ---- */
+
+.topics-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+
+/*
+ * Thirteen sections will not fit on one line, and a section bar that wraps
+ * onto a second row stops reading as navigation and starts reading as
+ * content. It scrolls sideways instead — the pattern every news front page
+ * uses — so it stays one line at any width.
  */
 .topics {
   display: flex;
@@ -536,60 +744,400 @@ button:disabled { opacity: 0.55; cursor: progress; }
 .topics a:hover { color: var(--ink); }
 .topics a[aria-current] { color: var(--ink); font-weight: 600; }
 
-.lead-entry, .entry {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  text-decoration: none;
-  color: var(--ink);
+.broadsheet .topics {
+  gap: 2px;
+  padding: 7px 0;
+  margin: 0;
+  border-block: 0;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 
-.lead-entry {
-  padding: 8px 0 28px;
-  margin-bottom: 8px;
-  border-bottom: 2px solid var(--ink);
+.broadsheet .topics a {
+  padding: 5px 10px;
+  border-radius: 4px;
+  color: var(--slate);
 }
 
-.lead-title {
-  font-family: var(--serif);
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  line-height: 1.18;
-  font-weight: 700;
-  text-wrap: balance;
+.broadsheet .topics a:hover { background: var(--ground); color: var(--ink); }
+.broadsheet .topics a[aria-current] { background: var(--ink); color: var(--paper); }
+.broadsheet .topics .count { margin-inline-start: 6px; opacity: 0.6; }
+
+/* ---- the lead, and the day's wire beside it ---- */
+
+.broadsheet .kicker {
+  gap: 0 7px;
+  margin-bottom: 10px;
+  font-family: var(--mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.1em;
 }
 
-.lead-standfirst {
-  font-family: var(--serif);
-  font-size: 1.08rem;
-  line-height: 1.55;
-  color: var(--muted);
-}
+.section-mark { color: var(--accent); font-weight: 600; }
 
-.lead-entry:hover .lead-title, .entry:hover .entry-title {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 3px;
-}
+/*
+ * The separator is a middot, not a status light: the console's .dot gives the
+ * class a background and a radius, which on an inline span paints a grey pill
+ * around the character instead of showing it.
+ */
+.broadsheet .dot { background: none; border-radius: 0; opacity: 0.45; }
 
-.entries { display: flex; flex-direction: column; }
+.nothing { padding: 40px 0; color: var(--muted); }
 
-.entry {
-  padding: 20px 0;
+.front {
+  display: grid;
+  gap: 32px;
+  padding: 36px 0 40px;
   border-bottom: 1px solid var(--line);
 }
 
-.entry .kicker { margin-bottom: 0; }
+@media (min-width: 62rem) {
+  .front { grid-template-columns: 2fr 1fr; gap: 0; }
+  .lead { padding-inline-end: 32px; border-inline-end: 1px solid var(--line); }
+  .wire-today { padding-inline-start: 32px; }
+}
 
-.entry-title {
+.lead-title {
+  margin: 0 0 14px;
   font-family: var(--serif);
-  font-size: 1.25rem;
-  line-height: 1.28;
+  font-size: clamp(2rem, 4.4vw, 2.85rem);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.lead-title a { color: var(--ink); text-decoration: none; }
+.lead-title a:hover { color: var(--accent); }
+
+.lead-standfirst {
+  max-width: 44rem;
+  margin: 0 0 22px;
+  font-size: 1.07rem;
+  line-height: 1.65;
+  color: var(--slate);
+}
+
+.lead-action { margin: 0; }
+
+.read-on {
+  display: inline-block;
+  padding: 11px 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.read-on:hover { background: var(--accent); color: var(--accent-ink); }
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-head h2 { margin: 0; font-family: var(--serif); font-size: 1.2rem; }
+
+.panel-note {
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wire-list { list-style: none; margin: 0; padding: 0; }
+
+.wire-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wire-number {
+  padding-top: 2px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.wire-list .kicker { margin-bottom: 3px; font-size: 0.62rem; }
+
+.wire-list h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  line-height: 1.35;
   font-weight: 600;
 }
 
-.entry-standfirst { color: var(--muted); font-size: 0.95rem; line-height: 1.55; }
+.wire-list h3 a { color: var(--ink); text-decoration: none; }
+.wire-list h3 a:hover { color: var(--accent); }
+
+/* ---- the briefings ---- */
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.section-head.strong {
+  margin-bottom: 0;
+  padding: 11px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+.section-head.strong h2 {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.briefings { padding: 32px 0; border-bottom: 1px solid var(--line); }
+
+.briefing-grid { display: grid; gap: 28px; }
+
+@media (min-width: 48rem) {
+  .briefing-grid { grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .briefing { padding-inline: 24px; border-inline-start: 1px solid var(--line); }
+  .briefing:first-child { padding-inline-start: 0; border-inline-start: 0; }
+  .briefing:last-child { padding-inline-end: 0; }
+}
+
+.briefing { display: flex; flex-direction: column; }
+.briefing .kicker { justify-content: space-between; }
+
+.briefing h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 1.28rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.briefing h3 a { color: var(--ink); text-decoration: none; }
+.briefing h3 a:hover { color: var(--accent); }
+
+.briefing-standfirst {
+  flex: 1 1 auto;
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--slate);
+}
+
+.briefing-foot {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---- the rest of the wire, and the sidebar ---- */
+
+.wire { display: grid; gap: 32px; padding: 36px 0 48px; }
+
+@media (min-width: 62rem) {
+  .wire { grid-template-columns: 2fr 1fr; gap: 40px; }
+}
+
+.wire-main { min-width: 0; }
+
+.dispatches { display: flex; flex-direction: column; }
+
+.dispatch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dispatch .kicker { margin-bottom: 0; }
+
+.dispatch-title {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.dispatch-standfirst { font-size: 0.92rem; line-height: 1.6; color: var(--slate); }
+.dispatch:hover .dispatch-title { color: var(--accent); }
 
 .pager { display: flex; gap: 24px; padding-top: 28px; }
+
+.wire-side { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+.broadsheet .newsletter-signup {
+  margin: 0;
+  padding: 20px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+.broadsheet .newsletter-signup .panel-note {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+
+.broadsheet .newsletter-signup h2 { font-size: 1.4rem; line-height: 1.2; }
+.broadsheet .newsletter-signup p { color: var(--slate); font-size: 0.9rem; }
+.broadsheet .newsletter-signup form { flex-direction: column; align-items: stretch; gap: 12px; }
+.broadsheet .newsletter-signup label { flex: none; }
+
+.broadsheet .newsletter-signup button {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.broadsheet .newsletter-signup .small { color: var(--muted); }
+
+.sector-index {
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.sector-index .panel-head { padding-top: 0; border-top: 0; }
+
+.sector-index h2 {
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sector-index ul { list-style: none; margin: 0; padding: 0; }
+.sector-index li { border-bottom: 1px solid var(--line); }
+.sector-index li:last-child { border-bottom: 0; }
+
+.sector-index a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.sector-index a:hover { color: var(--accent); }
+
+.sector-index .count {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  color: var(--muted);
+}
+
+/* ---- the colophon ---- */
+
+.broadsheet-foot {
+  padding: 36px 0 28px;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.colophon {
+  display: grid;
+  gap: 28px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 48rem) {
+  .colophon { grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
+}
+
+.colophon .wordmark {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.colophon .wordmark b { color: var(--accent); font-weight: inherit; }
+
+.colophon-line {
+  margin: 2px 0 10px;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--ink);
+}
+
+.colophon-blurb { max-width: 28rem; margin: 0; font-size: 0.85rem; line-height: 1.65; color: var(--slate); }
+
+.colophon-col h2 {
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.colophon-col ul { columns: 2; list-style: none; margin: 0; padding: 0; font-size: 0.85rem; line-height: 1.9; }
+.colophon-col a { color: var(--slate); text-decoration: none; }
+.colophon-col a:hover { color: var(--accent); }
+.colophon-col a[aria-current] { color: var(--ink); font-weight: 600; }
+
+.colophon-foot { padding-top: 18px; font-size: 0.82rem; }
+.colophon-foot a { color: var(--slate); text-decoration: none; }
+.colophon-foot a:hover { color: var(--accent); text-decoration: underline; }
 
 .signin { max-width: 34rem; }
 .signin .lead { font-size: 1rem; }
