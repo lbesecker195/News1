@@ -56,9 +56,23 @@
   root = if offsite, do: @app_origin, else: ""
   chrome = assigns[:chrome] != false
   tenant = site && site[:tenant]
+
+  # A listing page is set as a front page, so it brings its own masthead and
+  # its own colophon. Everything else keeps the plain chrome.
+  broadsheet = assigns[:masthead] == :broadsheet
 %>
 <body class={assigns[:body_class] || ""}>
-  <nav>
+  <.broadsheet_head
+    :if={broadsheet}
+    {assigns}
+    name={masthead_name}
+    line={masthead_line}
+    own_masthead={own_masthead}
+    root={root}
+    chrome={chrome}
+    newsletter={assigns[:language] == "en"}
+  />
+  <nav :if={not broadsheet}>
     <%= if tenant do %>
       <a class="brand" href={site.origin <> "/"}>
         <%= tenant.name || "News" %><span> / news</span>
@@ -84,7 +98,17 @@
   <main>
     <%= @inner_content %>
   </main>
-  <footer>
+  <.broadsheet_foot
+    :if={broadsheet}
+    {assigns}
+    name={masthead_name}
+    line={masthead_line}
+    own_masthead={own_masthead}
+    root={root}
+    chrome={chrome}
+    blurb={if own_masthead, do: nil, else: @brand.description}
+  />
+  <footer :if={not broadsheet}>
     <%= if tenant && tenant.domain do %>
       <a href={"https://" <> tenant.domain} rel="noopener"><%= tenant.name %></a> ·
     <% end %>

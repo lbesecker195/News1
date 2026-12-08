@@ -33,4 +33,20 @@ defmodule Rnews1Web.ViewHelpers do
   def date_slug(other), do: to_string(other || "")
 
   def lower(value), do: value |> to_string() |> String.downcase()
+
+  @doc """
+  A wordmark in two parts: the name, and the digits it ends on.
+
+  The masthead sets that trailing figure in the accent colour — "RNews1" with
+  a red 1 — which is one mark of colour on the page rather than a recolouring
+  of the name. The split is on the name itself rather than on a literal so
+  that a publication called something else keeps its own wordmark whole; the
+  text a reader (or a crawler) sees is the name, unchanged either way.
+  """
+  def wordmark(name) do
+    case Regex.run(~r/^(.+?)(\d+)$/, to_string(name)) do
+      [_, stem, digits] -> {stem, digits}
+      _ -> {to_string(name), ""}
+    end
+  end
 end

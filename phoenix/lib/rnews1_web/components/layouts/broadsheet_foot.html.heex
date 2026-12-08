@@ -1,0 +1,53 @@
+<%!--
+  The front page's footer, set as a colophon: who publishes this, what it
+  covers, and in which editions. The last row is the plain footer's row,
+  unchanged — the credit a hosted publication owes, and the links every page
+  on the site carries.
+--%>
+<footer class="broadsheet-foot">
+  <div class="sheet">
+    <div class="colophon">
+      <div class="colophon-brand">
+        <% {stem, mark} = wordmark(@name) %>
+        <p class="wordmark"><%= stem %><b :if={mark != ""}><%= mark %></b></p>
+        <p :if={@line} class="colophon-line"><%= @line %></p>
+        <p :if={@blurb not in [nil, ""]} class="colophon-blurb"><%= @blurb %></p>
+      </div>
+
+      <nav :if={@sections != []} class="colophon-col" aria-label="Sections">
+        <h2>Sections</h2>
+        <ul>
+          <li :for={row <- @sections}>
+            <a href={"/" <> @language <> "/" <> lower(row.category)}><%= row.category %></a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav :if={length(@editions) > 1} class="colophon-col" aria-label="Editions">
+        <h2>Editions</h2>
+        <ul>
+          <li :for={edition <- @editions}>
+            <a href={edition.href} lang={edition.code} hreflang={edition.code} aria-current={if edition.current, do: "page"}>
+              <%= edition.name %>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="colophon-foot">
+      <%= if assigns[:branding] != false do %>
+        <a href={@root <> "/"}>Powered by RNews1</a> ·
+      <% end %>
+      <%= if @chrome and not @own_masthead do %>
+        <%= if assigns[:signed_in] do %>
+          <a href={@root <> "/app"}>Dashboard</a> ·
+        <% else %>
+          <a href={@root <> "/login"}>Sign in or create an account</a> ·
+        <% end %>
+      <% end %>
+      <a href={@root <> "/privacy"}>Privacy</a> ·
+      <a href={@root <> "/terms"}>Terms</a>
+    </div>
+  </div>
+</footer>

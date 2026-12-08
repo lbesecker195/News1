@@ -164,20 +164,62 @@ defmodule Rnews1Web.ArchiveController do
     listing(conn, language, %{heading: section, intro: intro, title: section, category: section, items: items, page: page_no})
   end
 
+  # A listing is laid out as a front page, so the chrome needs what the page
+  # knows: which sections exist and how big they are, which editions this
+  # publication runs, and the date of its newest story. Those ride on the conn
+  # rather than on the render assigns because the masthead and the footer are
+  # the layout's, not the template's.
   defp listing(conn, language, opts) do
+    publication = conn.assigns.publication
+    sections = Stories.editorial_categories(publication.id, language)
+    items = Enum.map(opts.items, &for_card/1)
+
     conn
     |> public_cache(600)
-    |> page(title: opts.title, html_lang: language, dir: Languages.direction(language), body_class: "reading", indexable: true)
-    |> render(:index,
+    |> page(
+      title: opts.title,
       heading: opts.heading,
       intro: opts.intro,
+      html_lang: language,
+      dir: Languages.direction(language),
+      body_class: "broadsheet",
+      masthead: :broadsheet,
+      indexable: true,
       language: language,
-      category: opts.category,
-      items: Enum.map(opts.items, &for_card/1),
-      categories: Stories.editorial_categories(conn.assigns.publication.id, language),
+      section: opts.category,
+      sections: sections,
+      published: published_count(sections, opts.category),
+      edition_date: edition_date(items),
+      editions: editions(publication, language)
+    )
+    |> render(:index,
+      language: language,
+      items: items,
       page: opts.page,
       more: length(opts.items) == @page_size
     )
+  end
+
+  # The edition is dated by its newest story, and that date came out of
+  # Postgres already formatted. Deriving "today" here instead would put a
+  # server clock in front of the reader and move the date across midnight in
+  # whatever zone the box happens to keep.
+  defp edition_date([%{date_slug: date} | _]) when is_binary(date), do: date
+  defp edition_date(_), do: nil
+
+  # The count under the masthead is the whole edition on the front page, and
+  # the section's own on a section page: both are claims the page can back.
+  defp published_count(sections, nil), do: Enum.sum(Enum.map(sections, & &1.n))
+  defp published_count(sections, category), do: Enum.find_value(sections, 0, &if(&1.category == category, do: &1.n))
+
+  # Only the languages this publication runs, in the order the twelve are
+  # listed. A link to an edition it does not publish is a 404 with a flag on it.
+  defp editions(publication, current) do
+    available = List.wrap(publication.languages)
+
+    for code <- Stories.languages(), code in available do
+      %{code: code, name: Languages.name(code), href: "/" <> code, current: code == current}
+    end
   end
 
   defp page_number(params) do

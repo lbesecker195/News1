@@ -1,0 +1,59 @@
+<%!--
+  The front page's chrome: an edition line, then the masthead.
+
+  The wordmark keeps the shape the rest of the site uses — name, slash,
+  tagline — because it is the same link doing the same job; only the setting
+  around it changes. A publication that is not ours brings its own name and
+  nothing of RNews1's, exactly as the plain masthead does.
+--%>
+<div class="edition-bar">
+  <div class="sheet edition-line">
+    <p class="edition-meta">
+      <time :if={@edition_date} datetime={@edition_date}>Latest <%= @edition_date %></time>
+      <span :if={@edition_date && @published > 0} class="dot" aria-hidden="true">·</span>
+      <span :if={@published > 0}><%= @published %> <%= if @published == 1, do: "story", else: "stories" %> published</span>
+    </p>
+    <div class="edition-tools">
+      <%!--
+        A details menu rather than a select: the editions are links, they work
+        before any script runs, and a reader who lands on one has a URL to keep.
+      --%>
+      <details :if={length(@editions) > 1} class="editions">
+        <summary><%= Rnews1.Util.Languages.name(@language) %></summary>
+        <ul>
+          <li :for={edition <- @editions}>
+            <a href={edition.href} lang={edition.code} hreflang={edition.code} aria-current={if edition.current, do: "page"}>
+              <%= edition.name %>
+            </a>
+          </li>
+        </ul>
+      </details>
+      <a :if={@newsletter} href="#newsletter">Newsletter</a>
+      <a :if={@chrome and not @own_masthead} class="sign-in" href={@root <> "/login"}>Sign in</a>
+    </div>
+  </div>
+</div>
+
+<nav class="masthead">
+  <div class="sheet masthead-inner">
+    <div class="masthead-brand">
+      <svg class="emblem" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true" focusable="false">
+        <rect x="0.75" y="0.75" width="42.5" height="42.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <line x1="8" y1="11" x2="36" y2="11" stroke="currentColor" stroke-width="1.5" />
+        <rect x="8" y="16" width="12" height="19" fill="var(--accent)" />
+        <line x1="24" y1="17.5" x2="36" y2="17.5" stroke="currentColor" stroke-width="1.5" />
+        <line x1="24" y1="23" x2="36" y2="23" stroke="currentColor" stroke-width="1.5" />
+        <line x1="24" y1="28.5" x2="33" y2="28.5" stroke="currentColor" stroke-width="1.5" />
+        <line x1="24" y1="34" x2="36" y2="34" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+      <% {stem, mark} = wordmark(@name) %>
+      <a class="brand" href="/">
+        <%= stem %><b :if={mark != ""}><%= mark %></b><span :if={@line} class="rule"> / </span><span :if={@line} class="line"><%= @line %></span>
+      </a>
+    </div>
+    <div class="masthead-note">
+      <h1><%= @heading %></h1>
+      <p :if={@intro not in [nil, ""] and @intro != @line}><%= @intro %></p>
+    </div>
+  </div>
+</nav>
