@@ -362,6 +362,66 @@ defmodule Rnews1.Stories do
   def recent_by_section(_), do: []
 
   @doc """
+  One publication's recent stories across a set of sections, newest first.
+
+  This is what a C-suite audience reads: three or four sections pooled, then
+  the newest handful of whatever is in them, rather than a fixed quota per
+  section as `recent_by_section/1` gives a front page. A quiet week in one
+  section should be filled by a busy week in another, not left short.
+
+  The window is counted by Postgres against `issue_date`, which is the day the
+  story is filed under and the day in its URL. An Elixir `Date.utc_today()`
+  here would disagree with both for anything written in the evening west of
+  UTC. `issue_date > current_date - 7` is seven days counting today, because
+  dates are whole days.
+
+  Ordered to the last column so the same week always comes back in the same
+  order: two stories filed on one day are separated by when they were
+  published, then written, then by id.
+  """
+  def recent_for_sections(%{publication_id: publication_id, sections: sections} = opts)
+      when is_list(sections) and sections != [] do
+    DB.all(
+      """
+      SELECT id, language, slug, category, headline, standfirst,
+             to_char(issue_date, 'YYYY-MM-DD') AS date_slug
+      FROM stories
+      WHERE origin = ANY($1) AND publication_id = $2 AND language = $3
+        AND category IS NOT NULL AND lower(category) = ANY($4::text[])
+        AND issue_date > current_date - $5::int
+      ORDER BY issue_date DESC, published_at DESC NULLS LAST, created_at DESC, id
+      LIMIT $6
+      """,
+      [
+        @archive_origins,
+        publication_id,
+        Map.get(opts, :language, "en"),
+        Enum.map(sections, &String.downcase(to_string(&1))),
+        Map.get(opts, :days, 7),
+        Map.get(opts, :limit, 5)
+      ]
+    )
+  end
+
+  def recent_for_sections(_), do: []
+
+  @doc """
+  The days a `recent_for_sections/1` window covers, as `YYYY-MM-DD` strings.
+
+  Asked of Postgres for the same reason the window itself is: the response has
+  to name the days the rows were actually selected from.
+  """
+  def section_window(days) do
+    DB.one(
+      """
+      SELECT to_char(current_date - ($1::int - 1), 'YYYY-MM-DD') AS starts,
+             to_char(current_date, 'YYYY-MM-DD') AS ends
+      """,
+      [days]
+    )
+  end
+
+  @doc """
   Upsert for the Hugo import: re-running updates in place. The conflict target
   names the publication because that is the unique index there is — the global
   one on (language, slug) went when a slug became unique per publication.

@@ -21,6 +21,14 @@ defmodule Rnews1Web.Router do
     plug :require_auth
   end
 
+  # Reads with no account behind them, limited like the public feeds rather
+  # than like the dashboard's API: a cache miss on a widget is not a sign-in
+  # attempt. Nothing here mutates, so there is no origin to check.
+  pipeline :public_api do
+    plug :accepts, ["json"]
+    plug RateLimit, :public_feed
+  end
+
   pipeline :webhook do
     plug :accepts, ["json"]
   end
@@ -38,6 +46,16 @@ defmodule Rnews1Web.Router do
   # Click tracking, on every host.
   scope "/", Rnews1Web do
     post "/e", EventController, :collect
+  end
+
+  # The week's archive news for one C-suite title: what the daily send reads,
+  # and what anything else built on the archive can read. Above the authed API
+  # because it belongs to nobody.
+  scope "/api", Rnews1Web do
+    pipe_through :public_api
+
+    get "/csuite", CSuiteController, :index
+    get "/csuite/:title", CSuiteController, :show
   end
 
   scope "/api", Rnews1Web do
