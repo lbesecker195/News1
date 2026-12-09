@@ -17,6 +17,8 @@ defmodule Rnews1Web.SiteController do
     |> page(
       title: "Automated industry newsletter for search and email traffic",
       indexable: true,
+      body_class: "broadsheet",
+      masthead: :broadsheet,
       meta_description: @home_description
     )
     |> render(:home)
@@ -40,13 +42,13 @@ defmodule Rnews1Web.SiteController do
 
       conn
       |> no_store()
-      |> page(title: if(register, do: "Create your account", else: "Sign in"), indexable: true)
+      |> page(title: if(register, do: "Create your account", else: "Sign in"), indexable: true, body_class: "broadsheet", masthead: :broadsheet)
       |> render(:signin, heading: if(register, do: "Create your RNews1 account", else: "Sign in to RNews1"))
     end
   end
 
-  def privacy(conn, _), do: conn |> page(title: "Privacy", indexable: true) |> render(:privacy)
-  def terms(conn, _), do: conn |> page(title: "Terms", indexable: true) |> render(:terms)
+  def privacy(conn, _), do: conn |> page(title: "Privacy", indexable: true, body_class: "broadsheet", masthead: :broadsheet) |> render(:privacy)
+  def terms(conn, _), do: conn |> page(title: "Terms", indexable: true, body_class: "broadsheet", masthead: :broadsheet) |> render(:terms)
 
   def health(conn, _) do
     DB.value("SELECT 1")

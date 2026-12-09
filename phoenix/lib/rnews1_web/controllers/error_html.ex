@@ -27,9 +27,11 @@ defmodule Rnews1Web.ErrorHTML do
         brand: Rnews1.Content.brand(),
         app_origin: Rnews1.Env.app_origin(),
         indexable: false,
-        signed_in: false
+        signed_in: false,
+        body_class: "broadsheet",
+        masthead: :broadsheet
       }
-      |> Map.merge(Map.take((conn && conn.assigns) || %{}, [:site, :archive, :offsite, :signed_in]))
+      |> Map.merge(Map.take((conn && conn.assigns) || %{}, [:site, :archive, :offsite, :signed_in, :publication]))
 
     Phoenix.Template.render_to_string(Rnews1Web.Layouts, "root", "html",
       Map.put(page_assigns, :inner_content, Rnews1Web.SiteHTML.message(page_assigns))

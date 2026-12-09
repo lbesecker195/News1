@@ -25,7 +25,7 @@ defmodule Rnews1Web.SubscriberController do
 
   def show_confirmation(conn, %{"token" => token}) do
     if not Ids.uuid?(token), do: fail!(400, "Invalid invitation.")
-    conn |> no_store() |> page(title: "Confirm subscription") |> render(:confirm, confirmation_token: token)
+    conn |> no_store() |> page(title: "Confirm subscription", body_class: "broadsheet", masthead: :broadsheet) |> render(:confirm, confirmation_token: token)
   end
 
   def confirm(conn, %{"token" => token}) do
@@ -34,7 +34,7 @@ defmodule Rnews1Web.SubscriberController do
 
     conn
     |> put_status(if(confirmed, do: 200, else: 400))
-    |> page(title: "Subscription")
+    |> page(title: "Subscription", body_class: "broadsheet", masthead: :broadsheet)
     |> render(:message,
       heading: if(confirmed, do: "You're subscribed.", else: "This invitation is no longer valid."),
       message: if(confirmed, do: "Your daily newsletter will arrive by email.", else: "Ask your account administrator for help.")
@@ -43,7 +43,7 @@ defmodule Rnews1Web.SubscriberController do
 
   def show_unsubscribe(conn, %{"token" => token}) do
     if not Ids.uuid?(token), do: fail!(400, "Invalid unsubscribe link.")
-    conn |> no_store() |> page(title: "Unsubscribe") |> render(:unsubscribe, unsubscribe_token: token)
+    conn |> no_store() |> page(title: "Unsubscribe", body_class: "broadsheet", masthead: :broadsheet) |> render(:unsubscribe, unsubscribe_token: token)
   end
 
   @doc "Reached from the page and from a mail client's one-click POST alike."
@@ -55,7 +55,7 @@ defmodule Rnews1Web.SubscriberController do
 
     if accepts_html do
       conn
-      |> page(title: "Unsubscribed")
+      |> page(title: "Unsubscribed", body_class: "broadsheet", masthead: :broadsheet)
       |> render(:message, heading: "You have been unsubscribed.", message: "Marketing and digest emails have been stopped for this address.")
     else
       send_resp(conn, 200, "")

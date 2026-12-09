@@ -25,7 +25,7 @@ defmodule Rnews1Web.AuthController do
   @doc "An interstitial: mail scanners follow links, and a GET that signed in would burn the token."
   def show_login(conn, %{"token" => token}) do
     if not Ids.login_token?(token), do: fail!(400, "Invalid sign-in link.")
-    conn |> no_store() |> page(title: "Confirm sign in") |> render(:login, login_token: token)
+    conn |> no_store() |> page(title: "Confirm sign in", body_class: "broadsheet", masthead: :broadsheet) |> render(:login, login_token: token)
   end
 
   def complete_login(conn, %{"token" => token}) do

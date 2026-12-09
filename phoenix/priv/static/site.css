@@ -530,20 +530,249 @@ button:disabled { opacity: 0.55; cursor: progress; }
  * so the rules under the masthead and above the colophon reach the window
  * the way a printed page's do.
  */
+/*
+ * The plain chrome's nav is itself a flex row, which would leave the column
+ * inside these bars shrinking to its contents and drifting to the middle of
+ * the window. Here the bar is the band and .sheet is the column.
+ */
 .broadsheet nav,
-.broadsheet main,
 .broadsheet footer {
+  display: block;
   max-width: none;
   padding: 0;
 }
 
-.broadsheet main { padding-bottom: 0; }
+/* main is the measured column every public page writes into. */
+.broadsheet main {
+  max-width: var(--measure-broadsheet);
+  padding: 0 20px 48px;
+}
+
+/* A story is still read, not scanned, so its page keeps the narrow measure. */
+.broadsheet.reading main { max-width: var(--measure-reading); }
+
+/* A line that follows the story — a credit, a pointer onward — is part of it,
+   and sits on the same axis rather than a centimetre to its left. */
+.broadsheet.reading main > p {
+  max-width: var(--measure-prose);
+  margin-inline: auto;
+}
 
 .broadsheet .sheet {
   max-width: var(--measure-broadsheet);
   margin: 0 auto;
   padding: 0 20px;
 }
+
+/* ---- the rest of the public pages ------------------------------------
+ *
+ * The front page sets the voice; every other public page speaks it. Almost
+ * nothing is re-invented here: the palette above already reaches each card,
+ * form and heading through the variables, so what is left is the setting —
+ * serif headings, mono labels, hairline rules, and the square corner the
+ * product's rounded one becomes in print.
+ * -------------------------------------------------------------------- */
+
+.broadsheet h1,
+.broadsheet h2,
+.broadsheet h3 {
+  font-family: var(--serif);
+  letter-spacing: -0.012em;
+}
+
+.broadsheet h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1.16; text-wrap: balance; }
+.broadsheet h2 { font-size: 1.38rem; line-height: 1.26; }
+.broadsheet h3 { font-size: 1.08rem; }
+
+.broadsheet .eyebrow,
+.broadsheet .section-label {
+  font-family: var(--mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.broadsheet .lead {
+  font-family: var(--serif);
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: var(--slate);
+}
+
+.broadsheet p { color: var(--slate); }
+.broadsheet .small { color: var(--muted); font-size: 0.84rem; }
+
+.broadsheet .card {
+  padding: 22px;
+  border-radius: 6px;
+}
+
+.broadsheet .card h2 { margin-bottom: 10px; }
+
+/* ---- forms ---- */
+
+.broadsheet label {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.broadsheet label .small { font-family: var(--mono); font-size: 0.66rem; text-transform: none; letter-spacing: 0.06em; }
+
+.broadsheet input:not([type=checkbox]),
+.broadsheet select,
+.broadsheet textarea {
+  border-radius: 4px;
+  padding: 11px 12px;
+}
+
+.broadsheet button {
+  padding: 12px 18px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A button that is really a second way to submit keeps running-text manners. */
+.broadsheet button.link {
+  padding: 0;
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---- the home page ---- */
+
+.broadsheet .hero {
+  padding: 40px 0 28px;
+  margin-bottom: 32px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.broadsheet .hero h1 {
+  font-size: clamp(2.3rem, 5.4vw, 3.3rem);
+  line-height: 1.06;
+  margin-bottom: 18px;
+}
+
+.broadsheet .hero .lead { font-size: 1.2rem; max-width: 38rem; }
+
+.broadsheet .price {
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  margin: 24px 0 4px;
+}
+
+.broadsheet .price span {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.broadsheet .grid { gap: 20px; margin-bottom: 28px; }
+
+/* ---- the story page ---- */
+
+.broadsheet .story { padding-top: 36px; }
+.broadsheet .story h1 { font-size: clamp(2rem, 4.6vw, 2.9rem); line-height: 1.12; }
+.broadsheet .standfirst { color: var(--slate); }
+.broadsheet .kicker a { color: var(--accent); font-weight: 600; }
+.broadsheet .prose { color: var(--ink); }
+.broadsheet .prose a { text-decoration-color: var(--accent); }
+
+.broadsheet .tag {
+  padding: 3px 9px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.broadsheet .continue h2,
+.broadsheet .locales h2 {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.broadsheet .next { border-radius: 6px; transform: none; }
+.broadsheet .next:hover { border-color: var(--ink); transform: none; }
+.broadsheet .next:hover .next-title { color: var(--accent); }
+
+.broadsheet .next-kicker {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+}
+
+.broadsheet .next-standfirst { color: var(--slate); }
+
+.broadsheet .locale-list a {
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.broadsheet .locale-list a:hover { border-color: var(--ink); color: var(--accent); }
+
+/* ---- a customer's own news site ---- */
+
+.broadsheet .site-head {
+  padding: 36px 0 24px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.broadsheet .site-head h1 { font-size: clamp(2rem, 4.6vw, 2.8rem); margin-bottom: 10px; }
+
+/*
+ * A hosted site's stories are the same wire as the front page's, so they are
+ * set as entries rather than as boxes: a rule between them and nothing around
+ * them. Only a news site gets this — on the product's own pages a .card is a
+ * panel of copy, and stripping it would run four of them together.
+ */
+.broadsheet.newswire main > .card {
+  margin-bottom: 0;
+  padding: 20px 0;
+  background: none;
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+.broadsheet.newswire main > .card h2 { font-size: 1.24rem; margin-bottom: 6px; }
+.broadsheet.newswire main > .card h2 a { color: var(--ink); text-decoration: none; }
+.broadsheet.newswire main > .card h2 a:hover { color: var(--accent); }
+
+/* ---- the newsletter result page ---- */
+
+.broadsheet .newsletter-page { padding: 40px 0 48px; }
+.broadsheet .newsletter-page h1 { margin-bottom: 12px; }
+
+/* ---- a compact masthead ---- */
+
+/*
+ * Where the page below restates the title in full — a customer's own news
+ * site does, in its header — the masthead steps back to a rule and a
+ * wordmark, so the page has one title rather than two of equal weight.
+ */
+.broadsheet .masthead.bare { border-bottom: 2px solid var(--ink); }
+.broadsheet .masthead.bare .masthead-inner { padding-block: 14px; }
+.broadsheet .masthead.bare .emblem { width: 30px; height: 30px; }
+.broadsheet .masthead.bare .brand { font-size: 1.3rem; }
+.broadsheet .masthead.bare .brand .line { font-size: 0.78rem; }
+
 
 /* ---- the edition line ---- */
 
@@ -577,7 +806,7 @@ button:disabled { opacity: 0.55; cursor: progress; }
 .edition-meta time { color: var(--ink); font-weight: 500; }
 .edition-meta .dot { opacity: 0.5; }
 
-.edition-tools { display: flex; align-items: center; gap: 8px 16px; }
+.edition-tools { display: flex; align-items: center; gap: 8px 16px; margin-inline-start: auto; }
 .edition-tools > a { color: var(--slate); text-decoration: none; }
 .edition-tools > a:hover { color: var(--accent); }
 .edition-tools .sign-in { color: var(--accent); font-weight: 600; }
@@ -969,7 +1198,7 @@ button:disabled { opacity: 0.55; cursor: progress; }
 
 /* ---- the rest of the wire, and the sidebar ---- */
 
-.wire { display: grid; gap: 32px; padding: 36px 0 48px; }
+.wire { display: grid; gap: 32px; padding: 36px 0 0; }
 
 @media (min-width: 62rem) {
   .wire { grid-template-columns: 2fr 1fr; gap: 40px; }

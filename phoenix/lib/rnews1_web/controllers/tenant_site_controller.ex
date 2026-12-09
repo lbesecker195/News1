@@ -31,7 +31,7 @@ defmodule Rnews1Web.TenantSiteController do
 
       conn
       |> public_cache(300)
-      |> page(title: home_title(tenant, label), indexable: true, canonical_url: origin <> "/", html_lang: tenant.language, meta_description: home_description(tenant, label))
+      |> page(title: home_title(tenant, label), indexable: true, body_class: "broadsheet newswire", masthead: :broadsheet, canonical_url: origin <> "/", html_lang: tenant.language, meta_description: home_description(tenant, label))
       |> render(:index,
         tenant: tenant,
         items: items,
@@ -85,12 +85,12 @@ defmodule Rnews1Web.TenantSiteController do
     |> put_view(html: Rnews1Web.TenantSiteHTML)
     |> put_status(409)
     |> no_store()
-    |> page(title: "#{tenant.name || "This site"} — coming soon")
+    |> page(title: "#{tenant.name || "This site"} — coming soon", body_class: "broadsheet", masthead: :broadsheet)
     |> render(:unpublished, tenant: tenant, required: Subscribers.required_stakeholders())
   end
 
   def unknown(conn, _) do
-    conn |> put_status(404) |> no_store() |> page(title: "No site here") |> render(:unknown, host: conn.assigns.site.host)
+    conn |> put_status(404) |> no_store() |> page(title: "No site here", body_class: "broadsheet", masthead: :broadsheet) |> render(:unknown, host: conn.assigns.site.host)
   end
 
   def robots(conn, _) do
