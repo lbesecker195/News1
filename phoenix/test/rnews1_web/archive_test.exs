@@ -44,7 +44,20 @@ defmodule Rnews1Web.ArchiveTest do
     assert body_of(conn |> www() |> get(url("ar"))) =~ ~s(<html lang="ar" dir="rtl">)
     refute body_of(conn |> www() |> get(url("en"))) =~ "noindex"
     assert body_of(conn |> www() |> get(url("en"))) =~ ~r/\d+ min read/
-    assert body_of(conn |> www() |> get(url("en"))) =~ "Español"
+  end
+
+  test "a translation links to the English article, which links to none", %{conn: conn} do
+    english = ~s(<a href="https://www.rnews1.test#{url("en")}" hreflang="en">Headline in en</a>)
+    for l <- @languages -- ["en"] do
+      html = body_of(conn |> www() |> get(url(l)))
+      assert html =~ english
+      for other <- @languages -- ["en"] do
+        refute html =~ ~s(<a href="https://www.rnews1.test#{url(other)}")
+      end
+    end
+    html = body_of(conn |> www() |> get(url("en")))
+    refute html =~ "Read in English"
+    refute html =~ ~r/<a [^>]*hreflang=/
   end
 
   test "indexes, sections, markdown escaping and continue-reading", %{conn: conn} do
