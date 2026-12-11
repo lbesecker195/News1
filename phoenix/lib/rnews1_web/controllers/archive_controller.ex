@@ -51,7 +51,7 @@ defmodule Rnews1Web.ArchiveController do
   defp publishes?(conn, language), do: Stories.language?(language) and language in List.wrap(conn.assigns.publication.languages)
 
   defp alternates(origin, translations) do
-    Enum.map(translations, &%{language: &1.language, name: Languages.name(&1.language), dir: Languages.direction(&1.language), url: "#{origin}/#{Archive.path_for(&1)}"})
+    Enum.map(translations, &%{language: &1.language, name: Languages.name(&1.language), dir: Languages.direction(&1.language), url: "#{origin}/#{Archive.path_for(&1)}", headline: &1.headline})
   end
 
   defp for_card(row), do: row |> Map.put(:href, "/" <> Archive.path_for(row)) |> Map.put(:minutes, ReadingTime.from_length(row[:body_length]))

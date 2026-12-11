@@ -24,10 +24,8 @@
     </a>
   </div>
 </section>
-<section :if={length(@alternates) > 1} class="locales">
-  <h2>Read this in another language</h2>
-  <div class="locale-list">
-    <a :for={alt <- @alternates} :if={alt.language != @language} href={alt.url} hreflang={alt.language} lang={alt.language} dir={alt.dir}><%= alt.name %></a>
-  </div>
+<section :for={alt <- @alternates} :if={alt.language == "en" and @language != "en"} class="locales" lang="en" dir="ltr">
+  <h2>Read in English</h2>
+  <a href={alt.url} hreflang="en"><%= alt.headline %></a>
 </section>
 <script src="/article.js" defer></script>

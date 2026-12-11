@@ -451,38 +451,12 @@ button:disabled { opacity: 0.55; cursor: progress; }
   line-height: 1.5;
 }
 
-/*
- * Eleven languages, several in scripts that set wider than Latin. Same
- * treatment as the section bar: one line, scrolled, never wrapped.
- */
-.locale-list {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 8px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding-bottom: 2px;
-  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+.locales a {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  line-height: 1.3;
+  font-weight: 600;
 }
-
-[dir="rtl"] .locale-list {
-  mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent);
-}
-
-.locale-list::-webkit-scrollbar { display: none; }
-
-.locale-list a {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  padding: 6px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  text-decoration: none;
-  font-size: 0.92rem;
-}
-
-.locale-list a:hover { border-color: var(--accent); }
 
 /* ---- the front page ---------------------------------------------------
  *
@@ -718,14 +692,6 @@ button:disabled { opacity: 0.55; cursor: progress; }
 }
 
 .broadsheet .next-standfirst { color: var(--slate); }
-
-.broadsheet .locale-list a {
-  border-radius: 4px;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-}
-
-.broadsheet .locale-list a:hover { border-color: var(--ink); color: var(--accent); }
 
 /* ---- a customer's own news site ---- */
 
