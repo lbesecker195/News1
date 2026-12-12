@@ -150,3 +150,8 @@ different Erlang versions coexist. Two things to set:
 The one shared thing is the build-time Elixir: both apps compile with the
 system `elixir` unless you pin per project (mise/asdf). If the other app needs
 a different version, build releases elsewhere and ship the tarball.
+
+## See it live
+
+- [daily news in 24 languages](https://www.rnews1.com/): the site this code ran until December 2026
+- [build your own news site](https://app.rnews1.com/): today's product, a news site that writes itself on your domain
