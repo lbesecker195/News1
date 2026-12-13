@@ -318,3 +318,8 @@ headless browser can convert it with no network access:
 chrome --headless --no-pdf-header-footer \
   --print-to-pdf=report.pdf http://localhost:3000/brief/<id>
 ```
+
+## See it live
+
+- [AI-written news site](https://www.rnews1.com/): the site this code ran until December 2026
+- [automated industry newsletter](https://app.rnews1.com/): today's product, a news site that writes itself on your domain
